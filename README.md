@@ -2,26 +2,20 @@
 
 # 🏭 Fabulous Factory
 
-### The Next.js starter built for agent-driven development.
+### I spent my tokens on the architecture. Spend yours on your product.
 
-**Your agents can't wreck auth, billing, or your database — because the repo won't let them.**
+**A ready-made SaaS foundation for developers and builders working with AI coding agents.**
 
-> _The human states intent, the agents do the work, the repository enforces the rules._
+Auth, payments, background jobs, email, and AI integrations — built and wired together.
+Bring your idea and your coding agent. Start with the features that make your product yours.
 
 <br/>
 
 [![npm](https://img.shields.io/npm/v/fabulous-factory.svg?logo=npm)](https://www.npmjs.com/package/fabulous-factory)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](LICENSE)
-[![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Postgres](https://img.shields.io/badge/Postgres-required-4169e1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Drizzle](https://img.shields.io/badge/Drizzle-ORM-c5f74f)](https://orm.drizzle.team/)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/en/v1.0.0/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-8b5cf6.svg)](CONTRIBUTING.md)
 
-<br/>
-
-[**Open in Codespaces**](https://codespaces.new/marzapower/fabulous-factory)
+[**Build your product**](#-quickstart) · [**Explore the starting points**](#choose-your-starting-point) · [**Open in Codespaces**](https://codespaces.new/marzapower/fabulous-factory)
 
 </div>
 
@@ -29,40 +23,39 @@
 
 ## Why this exists
 
-You want a real SaaS running — signup, login, payments, background jobs, transactional
-email, analytics, error tracking — without spending the next three weeks wiring auth or
-arguing with your agent about how to handle a webhook. This repo gives you that skeleton,
-already built and already talking to itself, so you can skip straight to the part only
-you can do: deciding what your product actually is. You state intent, your agents build
-it, and the repo makes that safe — because
-[Veracode's 2025 GenAI Code Security report](https://www.veracode.com/blog/genai-code-security-report/)
-found that **45% of AI-generated code samples failed security tests and introduced OWASP
-Top 10 vulnerabilities**, and a solo founder isn't going to catch what a senior reviewer
-would.
+A SaaS product needs foundations: accounts, payments, a database, emails, and the
+connections between them. With a coding agent, building those foundations still costs
+time, tokens, and decisions — before you get to the idea you actually wanted to build.
 
-Every other starter answers this with prose — a `CONVENTIONS.md` the agent reads,
-forgets, and violates by Tuesday. Fabulous Factory answers it with **structure**:
+I spent those tokens building Fabulous Factory: choosing the architecture, connecting
+the services, and putting checks around the way they work together. **You inherit that
+work and put your own tokens toward your product's workflows, interface, and features.**
 
-```ts
-// ❌ This does not exist. It doesn't lint. It doesn't merge.
-export async function POST(req: Request) { ... }
+Pick a starting point, describe what you want to build, and work with your agent in a
+repository that already has its foundations in place:
 
-// ✅ This is the only way to declare a handler — and it MAKES you decide:
-export const POST = defineHandler({
-  auth: 'required',            // ← mandatory. No default. No forgetting.
-  input: createCaptureSchema,  // ← zod-validated before your code runs
-  rateLimit: { windowSeconds: 60, max: 20 },
-  handler: async ({ session, input }) => { ... },
-});
-```
+- **Start with connected infrastructure.** Accounts, subscriptions, background jobs,
+  email, AI integrations, and monitoring already have a place and a working integration.
+  Configure the services your product needs as you go.
+- **Give your agent a head start.** Architecture decisions, instructions, guided
+  workflows, and automated checks ship with the code. Your agent has an established
+  structure to build on.
+- **Make it your own.** The installer creates your product repository. The code is
+  MIT-licensed and yours to adapt, deploy, and evolve.
 
-That's the whole philosophy: **what is mechanical must never be probabilistic.**
+The stack is chosen for you: **Next.js, TypeScript, and Postgres**. That's part of the
+head start. The shared foundation supports a blank app and two working AI product
+presets, so you can begin with the shape closest to your idea.
 
-**Start here**
+**The value is the work you get to reuse.** The guardrails help you keep that foundation
+coherent as you and your agents change it.
 
-1. Quickstart below (5 minutes).
-2. Open the running app — the home page and `/features/*` pages are the guided tour, live.
-3. Ask your agent: _"what's left to make this mine?"_
+## Start here
+
+1. **Create your project** with the quickstart below.
+2. **Explore what already works** in the running app and its `/features/*` pages.
+3. **Bring your product idea to your agent:** _"I want to build [your idea] for [your
+   audience]. Help me turn this starting point into that product."_
 
 ## ⚡ Quickstart
 
@@ -74,6 +67,8 @@ openssl rand -hex 32       # → paste as BETTER_AUTH_SECRET in .env
 # set DATABASE_URL too, then:
 pnpm dev                   # migrations self-apply; you're running.
 ```
+
+### Choose your starting point
 
 The installer walks you through picking a **preset** — a product shape — and scaffolds a
 repo that's already yours: common infrastructure, your chosen app, and your agent's
@@ -182,7 +177,30 @@ enable each disabled service. CI runs the whole suite twice — **minimal profil
 (`DATABASE_URL` + `BETTER_AUTH_SECRET`) and full profile** — on every PR, so "boots with
 nothing" stays honest by machine, not by memory.
 
-## 🛡️ Guardrails your agents can't talk their way past
+## 🛡️ Guardrails for the foundation you inherit
+
+The architecture comes with automated checks for explicit auth decisions, validated
+inputs, and package boundaries. These support your agent's work as the product grows;
+you still decide whether the resulting product is ready to ship.
+
+<details>
+<summary>Example: how the repository makes an API route declare its contract</summary>
+
+```ts
+export const POST = defineHandler({
+  auth: 'required',
+  input: createCaptureSchema,
+  rateLimit: { windowSeconds: 60, max: 20 },
+  handler: async ({ session, input }) => { ... },
+});
+```
+
+The handler requires an explicit auth mode and input contract. Repository checks flag
+raw handlers that bypass this structure.
+
+The principle: **what is mechanical must never be probabilistic.**
+
+</details>
 
 - **`defineHandler` / `defineAction`** — auth mode and input schema are _required
   arguments_, not conventions.
@@ -281,18 +299,19 @@ captured, triaged, and decomposed tasks with no extra setup.
   run the migrate image directly with your own `DATABASE_URL` instead of going through
   compose.
 
-## 🤝 Honesty section
+## 🤝 What adopting the foundation means
 
-Things we deliberately **don't** promise:
+A few things to know before choosing your starting point:
 
 - **It's a snapshot, not a subscription.** Your copy is a fork by design. The value is
   delivered the day you clone — coherent, tested, yours. A Renovate config (extending
   `config:best-practices`) ships at the root of your scaffold to keep _your_ fork fresh;
   tagged releases and pinned versions for the youngest dependencies.
-- **No no-code fantasy.** The floor is "can run `pnpm dev` or click a Codespaces
-  button". Below that, this isn't your tool.
-- **Not in v1:** multi-tenancy, admin panel, metered billing, a second stack variant.
-  Scope is a feature.
+- **Built for a coding workflow.** You work with your agent in a code repository,
+  configure services, and review what it builds. Start locally with `pnpm dev` or
+  explore the project in Codespaces.
+- **Product-specific work stays with your project.** Multi-tenancy, an admin panel,
+  metered billing, and alternative frameworks are outside the included foundation.
 
 ## 🌍 Localization
 
