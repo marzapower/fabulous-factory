@@ -15,9 +15,11 @@ In Vercel, "Add New… → Project" and import your GitHub repo. Set:
   defaults unless you've changed the workspace layout. (The npx installer renames
   every installed product's app directory to `apps/web` uniformly, so this same Root
   Directory setting applies to a scaffolded repo too.)
-- `next.config.ts` sets `output: "standalone"` for the Docker path (see
-  `deploy-docker.md`) — Vercel's own build pipeline does its own output tracing and
-  ignores the standalone folder. It's harmless on Vercel, just unused there.
+- `next.config.ts` sets `output: "standalone"` only when `VERCEL` is unset (Vercel sets
+  `VERCEL=1` during its build), so the Docker path and the CI boot check keep it (see
+  `deploy-docker.md`) and a Vercel build leaves it off. Vercel does its own output
+  tracing and does not need it; with `standalone` on, a build there failed after
+  compiling with `ENOENT ... .next/next-server.js.nft.json`.
 
 ### Via the deploy button
 

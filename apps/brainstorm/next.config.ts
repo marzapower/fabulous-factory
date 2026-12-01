@@ -15,11 +15,13 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 // env source with no framework machinery. Don't add an `apps/brainstorm/.env`; the root
 // file is canonical.
 
-// output: 'standalone' + outputFileTracingRoot give the minimal-boot CI job (and Docker,
-// from M8) a deterministic, self-contained server bundle regardless of where the pnpm
-// workspace lives on disk.
+// output: 'standalone' + outputFileTracingRoot give the minimal-boot CI job and Docker a
+// deterministic, self-contained server bundle regardless of where the pnpm workspace lives
+// on disk. Standalone is left off on Vercel (VERCEL=1 during its build): Vercel traces the
+// output itself, and with `standalone` set a build there failed after compiling with
+// "ENOENT ... .next/next-server.js.nft.json".
 const nextConfig: NextConfig = {
-  output: "standalone",
+  output: process.env.VERCEL ? undefined : "standalone",
   transpilePackages: [
     "@factory/config",
     "@factory/auth",
