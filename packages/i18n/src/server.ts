@@ -6,7 +6,7 @@ import {
   getFormatter,
   getLocale,
   getMessages,
-  getRequestConfig,
+  type getRequestConfig,
   getTranslations,
   setRequestLocale,
 } from "next-intl/server";
@@ -25,9 +25,16 @@ export { getFormatter, getLocale, getMessages, getTranslations, setRequestLocale
  * `onError` swallows a missing-message error everywhere (the per-key fallback in
  * `messagesFor()` already renders the default-locale string) and rethrows anything else.
  * `pnpm i18n:check` is the intended dev-time signal for missing keys.
+ *
+ * It deliberately does not call next-intl's `getRequestConfig`, which is an identity function
+ * (`(createRequestConfig) => createRequestConfig`). An app's `i18n/request.ts` calls this at
+ * module load, and `next-intl/server` imports that same file (via `next-intl/config`), which
+ * imports this module, which imports `next-intl/server` again: a cycle. When the bundler enters
+ * it from `next-intl/server`, `getRequestConfig` is still undefined and the request fails with
+ * "TypeError: Cannot read properties of undefined (reading 'getRequestConfig')".
  */
 export function createRequestConfig(config: I18nConfig): ReturnType<typeof getRequestConfig> {
-  return getRequestConfig(async ({ requestLocale }) => {
+  return async ({ requestLocale }) => {
     const requested = await requestLocale;
     const locale = isLocale(config.routing, requested) ? requested : config.defaultLocale;
 
@@ -41,7 +48,7 @@ export function createRequestConfig(config: I18nConfig): ReturnType<typeof getRe
       },
       getMessageFallback: ({ namespace, key }) => [namespace, key].filter(Boolean).join("."),
     };
-  });
+  };
 }
 
 /**

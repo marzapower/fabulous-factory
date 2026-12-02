@@ -1,23 +1,27 @@
 import { IntlError, IntlErrorCode } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 
-// next-intl's real `getRequestConfig` (server/react-server/getRequestConfig.js) is a
-// literal identity function — `(createRequestConfig) => createRequestConfig` — that only
-// exists so next-intl's own request-scoped machinery can register the callback found at
-// an app's `i18n/request.ts`. Under plain Vitest, `next-intl/server` resolves through the
-// package's `default` (client) export condition, whose stubs all throw "is not supported
-// in Client Components" when called — there's no way to opt this one file into the
-// `react-server` condition without breaking every jsdom-rendered test in this same run
-// (navigation.test.tsx genuinely needs the client condition; next-intl's hooks and
-// providers behave completely differently — and are jsdom-incompatible — under
-// `react-server`). Mocking `getRequestConfig` back to its real identity behavior lets this
-// test exercise `createRequestConfig`'s own callback logic faithfully, without depending
-// on next-intl's AsyncLocalStorage-backed request scoping.
+// `createRequestConfig` must not call next-intl's `getRequestConfig`. That function is a
+// literal identity function (`(createRequestConfig) => createRequestConfig`) that only
+// exists so next-intl can register the callback found at an app's `i18n/request.ts`. That
+// file runs `createRequestConfig` at module load, while next-intl's own server module is
+// still evaluating (a circular import), so the call reads a binding that is not set yet and
+// fails with "Cannot read properties of undefined (reading 'getRequestConfig')" on Vercel.
+// This mock throws if it is ever called, so every test below proves the request config loads
+// without it.
+//
+// Under plain Vitest, `next-intl/server` resolves through the package's `default` (client)
+// export condition, whose stubs all throw "is not supported in Client Components" when
+// called. There is no way to opt this one file into the `react-server` condition without
+// breaking every jsdom-rendered test in this same run (navigation.test.tsx genuinely needs
+// the client condition).
 vi.mock("next-intl/server", async (importOriginal) => {
   const actual = await importOriginal<typeof import("next-intl/server")>();
   return {
     ...actual,
-    getRequestConfig: (createRequestConfig: unknown) => createRequestConfig,
+    getRequestConfig: () => {
+      throw new Error("getRequestConfig must not be called while the request config loads");
+    },
   };
 });
 
