@@ -50,3 +50,7 @@ minimumReleaseAgeExclude:
 overrides:
   sharp: ">=0.35.0"
   postcss: ">=8.5.18"
+  # vite GHSA-587h-7wmj-h5pm (fixed in 8.2.4): reaches us only as the auto-installed peer
+  # of vitest, which the lockfile kept on 8.2.1. Drop once a plain update resolves
+  # vitest's vite peer >=8.2.4.
+  vite: "^8.2.4"
